@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="专注看板">
+    <meta name="theme-color" content="#c49b8d">
+    <link rel="manifest" href="manifest.json">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect fill='%23c49b8d' width='192' height='192' rx='36'/%3E%3Ctext x='96' y='120' font-size='96' text-anchor='middle'%3E%F0%9F%8E%AF%3C/text%3E%3C/svg%3E">
+    <title>专注专心专业</title>
+    <style>
+        :root {
+            --bg-color: #f5f0e6;
+            --card-bg: #ffffff;
+            --primary: #c49b8d;
+            --primary-dark: #a67c6e;
+            --text-main: #5c4d4a;
+            --text-light: #8b7b76;
+            --border: #e0d5ce;
+            --success: #7eb89e;
+            --danger: #c49191;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Segoe UI', sans-serif;
+            background: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            min-height: 100dvh;
+            padding: 40px 20px;
+            padding-bottom: max(40px, env(safe-area-inset-bottom));
+            transition: background 0.3s;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        body.dark { --bg-color: #2d2d2d; --card-bg: #3a3a3a; --primary: #c49b8d; --primary-dark: #a67c6e; --text-main: #e8e0dc; --text-light: #a0908c; --border: #4a4a4a; }
+        body.blue { --bg-color: #e8f4f8; --card-bg: #ffffff; --primary: #7eb8d4; --primary-dark: #5a9cb8; --text-main: #3a5a6a; --text-light: #6a8a9a; --border: #d0e8f0; }
+        body.green { --bg-color: #e8f5e9; --card-bg: #ffffff; --primary: #81c784; --primary-dark: #5a9f60; --text-main: #2e5a30; --text-light: #6a8a70; --border: #d0e8d8; }
+        body.purple { --bg-color: #f3e5f5; --card-bg: #ffffff; --primary: #ba68c8; --primary-dark: #9a4aa8; --text-main: #5a3a6a; --text-light: #8a6a9a; --border: #e0d0e8; }
+
+        .main-wrapper { display: flex; gap: 20px; max-width: 900px; margin: 0 auto; }
+        .left-panel { flex: 1; display: flex; flex-direction: column; gap: 16px; }
+        .right-panel { width: 320px; flex-shrink: 0; display: flex; flex-direction: column; }
+        .right-top { flex: 62; display: flex; flex-direction: column; }
+        .right-bottom { flex: 38; display: flex; flex-direction: column; }
+        .right-top .reminder-card, .right-bottom .reminder-card { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+
+        .header { text-align: center; margin-bottom: 24px; }
+        .header h1 { font-size: 22px; color: var(--primary-dark); margin-bottom: 6px; }
+        .header p { color: var(--text-light); font-size: 13px; }
+
+        .theme-switcher { display: flex; justify-content: center; gap: 8px; margin-bottom: 20px; }
+        .theme-btn { width: 28px; height: 28px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; transition: all 0.2s; }
+        .theme-btn:hover, .theme-btn.active { transform: scale(1.15); border-color: var(--text-main); }
+        .theme-dousha { background: #c49b8d; }
+        .theme-dark { background: #4a4a4a; }
+        .theme-blue { background: #7eb8d4; }
+        .theme-green { background: #81c784; }
+        .theme-purple { background: #ba68c8; }
+
+        .task-card { background: var(--card-bg); border-radius: 20px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+        .section-label { font-size: 11px; color: var(--primary); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 12px; font-weight: 600; }
+        .task-title { font-size: 18px; font-weight: 600; margin-bottom: 16px; line-height: 1.5; color: var(--text-main); word-break: break-word; }
+
+        .task-input { width: 100%; padding: 12px 16px; font-size: 14px; background: var(--bg-color); border: 2px solid var(--border); border-radius: 10px; color: var(--text-main); outline: none; margin-bottom: 12px; -webkit-appearance: none; }
+        .task-input:focus { border-color: var(--primary); }
+
+        .btn-group { display: flex; gap: 10px; }
+        .btn { flex: 1; padding: 12px 16px; border: none; border-radius: 10px; font-size: 13px; cursor: pointer; font-weight: 600; -webkit-appearance: none; touch-action: manipulation; }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-secondary { background: var(--bg-color); color: var(--text-light); border: 2px solid var(--border); }
+        .btn-secondary:hover { border-color: var(--primary); color: var(--primary); }
+
+        .timer-section { display: flex; align-items: center; justify-content: center; gap: 14px; padding-top: 16px; border-top: 1px solid var(--border); margin-top: 16px; }
+        .timer { font-size: 36px; font-weight: 700; color: #333; font-family: 'SF Mono', 'Monaco', monospace; }
+        .timer-controls { display: flex; gap: 4px; }
+        .timer-btn { width: 30px; height: 30px; border-radius: 50%; border: none; background: var(--bg-color); color: var(--text-light); cursor: pointer; font-size: 11px; font-weight: 600; touch-action: manipulation; -webkit-appearance: none; }
+        .timer-btn:hover { background: var(--primary); color: #fff; }
+
+        .remark-input { width: 100%; padding: 10px 14px; font-size: 13px; background: var(--bg-color); border: 2px solid var(--border); border-radius: 8px; color: var(--text-main); outline: none; margin-top: 12px; resize: none; min-height: 60px; -webkit-appearance: none; }
+        .remark-input:focus { border-color: var(--primary); }
+        .remark-label { font-size: 10px; color: var(--text-light); margin-top: 12px; margin-bottom: 6px; }
+
+        .queue-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .queue-title { font-size: 12px; color: var(--text-light); font-weight: 500; }
+        .queue-count { background: var(--bg-color); padding: 2px 10px; border-radius: 20px; font-size: 11px; color: var(--primary); font-weight: 500; }
+
+        .add-task-row { display: flex; gap: 8px; margin-bottom: 12px; }
+        .add-task-row input { flex: 1; padding: 10px 12px; background: var(--bg-color); border: 2px solid var(--border); border-radius: 8px; color: var(--text-main); font-size: 13px; -webkit-appearance: none; }
+        .add-task-row input:focus { border-color: var(--primary); }
+        .add-task-row button { padding: 10px 14px; background: var(--primary); border: none; border-radius: 8px; color: #fff; font-weight: 600; cursor: pointer; touch-action: manipulation; -webkit-appearance: none; }
+
+        .queue-item { padding: 12px 14px; background: var(--bg-color); border-radius: 8px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+        .queue-item .text { font-size: 13px; color: var(--text-main); flex: 1; word-break: break-word; padding-right: 8px; }
+        .queue-item .actions { display: flex; gap: 6px; flex-shrink: 0; }
+        .queue-item .edit-btn, .queue-item .delete-btn { width: 24px; height: 24px; border-radius: 6px; border: none; cursor: pointer; font-size: 12px; touch-action: manipulation; -webkit-appearance: none; }
+        .queue-item .edit-btn { background: var(--bg-color); color: var(--text-light); border: 1px solid var(--border); }
+        .queue-item .edit-btn:hover { border-color: var(--primary); color: var(--primary); }
+        .queue-item .delete-btn { background: var(--danger); color: #fff; }
+        .queue-item .delete-btn:hover { opacity: 0.8; }
+
+        .empty-queue { text-align: center; color: var(--text-light); padding: 20px; font-size: 12px; }
+
+        .reminder-card { background: var(--card-bg); border-radius: 20px; padding: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+        .reminder-content { flex: 1; overflow-y: auto; min-height: 0; }
+
+        .reminder-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .reminder-title { font-size: 12px; color: var(--text-light); font-weight: 500; }
+        .reminder-count { background: var(--success); padding: 2px 10px; border-radius: 20px; font-size: 11px; color: #fff; }
+
+        .reminder-add { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: nowrap; }
+        .reminder-add input[type="text"] { flex: 2; min-width: 0; padding: 8px 10px; background: var(--bg-color); border: 2px solid var(--border); border-radius: 8px; color: var(--text-main); font-size: 12px; -webkit-appearance: none; }
+        .reminder-add input[type="datetime-local"] { width: 40px; min-width: 36px; padding: 8px 4px; background: var(--bg-color); border: 2px solid var(--border); border-radius: 8px; color: var(--text-main); font-size: 11px; cursor: pointer; -webkit-appearance: none; }
+        .reminder-add button { padding: 8px 10px; background: var(--primary); border: none; border-radius: 8px; color: #fff; font-weight: 600; cursor: pointer; flex-shrink: 0; touch-action: manipulation; -webkit-appearance: none; }
+        .reminder-add button:hover { background: var(--primary-dark); }
+
+        .reminder-item { padding: 8px 10px; background: var(--bg-color); border-radius: 6px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+        .reminder-item .text { font-size: 12px; color: var(--text-main); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .reminder-item .time { font-size: 10px; color: var(--primary); flex-shrink: 0; }
+        .reminder-item .delete, .reminder-item .edit { width: 22px; height: 22px; border-radius: 50%; border: none; background: transparent; color: var(--text-light); cursor: pointer; font-size: 12px; touch-action: manipulation; -webkit-appearance: none; }
+        .reminder-item .delete:hover { background: var(--danger); color: #fff; }
+        .reminder-item .edit:hover { background: var(--primary); color: #fff; }
+        .reminder-item .countdown { font-size: 10px; color: var(--success); font-weight: 600; margin-right: 4px; white-space: nowrap; }
+        .reminder-empty { text-align: center; color: var(--text-light); padding: 16px; font-size: 12px; }
+        .clear-btn { text-align: center; margin-top: 8px; flex-shrink: 0; }
+        .clear-btn button { padding: 6px 12px; background: transparent; border: 1px solid var(--border); border-radius: 6px; color: var(--text-light); font-size: 11px; cursor: pointer; touch-action: manipulation; -webkit-appearance: none; }
+
+        .thought-add { display: flex; gap: 6px; margin-bottom: 14px; }
+        .thought-add textarea { flex: 1; min-width: 0; padding: 8px 10px; background: var(--bg-color); border: 2px solid var(--border); border-radius: 8px; color: var(--text-main); font-size: 12px; resize: none; height: 36px; min-height: 36px; max-height: 60px; -webkit-appearance: none; }
+        .thought-add textarea:focus { border-color: var(--primary); outline: none; }
+        .thought-add button { padding: 8px 10px; background: var(--primary); border: none; border-radius: 8px; color: #fff; font-weight: 600; cursor: pointer; flex-shrink: 0; touch-action: manipulation; -webkit-appearance: none; }
+        .thought-add button:hover { background: var(--primary-dark); }
+
+        .thought-item { padding: 10px 12px; background: var(--bg-color); border-radius: 8px; margin-bottom: 8px; }
+        .thought-item .content { font-size: 12px; color: var(--text-main); line-height: 1.5; word-break: break-word; }
+        .thought-item .meta { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+        .thought-item .time { font-size: 10px; color: var(--text-light); }
+        .thought-item .actions { display: flex; gap: 4px; }
+        .thought-item .edit-btn, .thought-item .delete-btn { width: 22px; height: 22px; border-radius: 4px; border: none; cursor: pointer; font-size: 10px; touch-action: manipulation; -webkit-appearance: none; }
+        .thought-item .edit-btn { background: var(--card-bg); color: var(--text-light); border: 1px solid var(--border); }
+        .thought-item .edit-btn:hover { border-color: var(--primary); color: var(--primary); }
+        .thought-item .delete-btn { background: var(--danger); color: #fff; }
+        .thought-item .delete-btn:hover { opacity: 0.8; }
+
+        /* 数据管理区域 */
+        .data-actions { display: flex; justify-content: center; gap: 10px; margin-top: 20px; flex-wrap: wrap; }
+        .data-actions button { padding: 8px 14px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; color: var(--text-light); font-size: 12px; cursor: pointer; touch-action: manipulation; -webkit-appearance: none; }
+        .data-actions button:hover { border-color: var(--primary); color: var(--primary); }
+        #fileInput { display: none; }
+
+        /* ===== 移动端响应式适配 ===== */
+        @media (max-width: 768px) {
+            body { padding: 20px 12px; padding-bottom: max(20px, env(safe-area-inset-bottom)); }
+            .header { margin-bottom: 16px; }
+            .header h1 { font-size: 20px; }
+            .theme-switcher { margin-bottom: 16px; }
+            .theme-btn { width: 32px; height: 32px; }
+            .main-wrapper { flex-direction: column; gap: 16px; }
+            .right-panel { width: 100%; }
+            .right-top, .right-bottom { flex: none; }
+            .right-top .reminder-card, .right-bottom .reminder-card { min-height: 220px; }
+            .task-card, .reminder-card { border-radius: 16px; padding: 18px; }
+            .task-title { font-size: 17px; }
+            .timer { font-size: 32px; }
+            .timer-section { flex-wrap: wrap; gap: 10px; }
+            .timer-btn { width: 36px; height: 36px; font-size: 12px; }
+            .btn { min-height: 44px; font-size: 14px; }
+            .btn-group { gap: 8px; }
+            .add-task-row button { min-height: 40px; padding: 10px 16px; }
+            .reminder-add input[type="datetime-local"] { min-width: 44px; width: 44px; height: 36px; }
+            .reminder-add button { min-height: 36px; }
+            .reminder-item .text { white-space: normal; word-break: break-word; line-height: 1.4; }
+            .queue-item .text { white-space: normal; word-break: break-word; line-height: 1.4; }
+            .data-actions { margin-top: 16px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎯 专注专心专业</h1>
+        <p>一次只做一件事</p>
+    </div>
+
+    <div class="theme-switcher">
+        <div class="theme-btn theme-dousha active" onclick="setTheme('dousha')" title="豆沙色"></div>
+        <div class="theme-btn theme-dark" onclick="setTheme('dark')" title="深色"></div>
+        <div class="theme-btn theme-blue" onclick="setTheme('blue')" title="蓝色"></div>
+        <div class="theme-btn theme-green" onclick="setTheme('green')" title="绿色"></div>
+        <div class="theme-btn theme-purple" onclick="setTheme('purple')" title="紫色"></div>
+    </div>
+
+    <div class="main-wrapper">
+        <div class="left-panel">
+            <div class="task-card">
+                <div class="section-label">当前任务</div>
+                <div class="task-title" id="currentTaskTitle">点击下方输入添加任务</div>
+                <input type="text" class="task-input" id="taskInput" placeholder="输入任务，回车添加...">
+
+                <div class="btn-group">
+                    <button class="btn btn-secondary" onclick="skipTask()">跳过 →</button>
+                    <button class="btn btn-primary" onclick="completeTask()">完成 ✓</button>
+                </div>
+
+                <div class="timer-section">
+                    <div class="timer-controls">
+                        <button class="timer-btn" onclick="resetTimer(3)">3</button>
+                        <button class="timer-btn" onclick="resetTimer(30)">30</button>
+                        <button class="timer-btn" onclick="resetTimer(45)">45</button>
+                        <button class="timer-btn" onclick="toggleTimer()" id="timerToggle">▶</button>
+                    </div>
+                    <div class="timer" id="timer">30:00</div>
+                    <div class="timer-controls">
+                        <button class="timer-btn" onclick="adjustTime(-1)">-</button>
+                        <button class="timer-btn" onclick="adjustTime(1)">+</button>
+                    </div>
+                </div>
+
+                <div class="remark-label">备注</div>
+                <textarea class="remark-input" id="remarkInput" placeholder="添加备注..."></textarea>
+            </div>
+
+            <div class="task-card">
+                <div class="queue-header">
+                    <span class="queue-title">✅ 已完成任务</span>
+                    <span class="queue-count" id="completedCount">0</span>
+                </div>
+                <div class="add-task-row">
+                    <input type="text" id="completedInput" placeholder="添加已完成任务...">
+                    <button onclick="addToCompleted()">+</button>
+                </div>
+                <div id="completedList">
+                    <div class="empty-queue">暂无已完成任务</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="right-panel">
+            <div class="right-top">
+                <div class="reminder-card">
+                    <div class="reminder-header">
+                        <span class="reminder-title">待办任务</span>
+                        <span class="reminder-count" id="reminderCount">0</span>
+                    </div>
+                    <div class="reminder-add">
+                        <input type="text" id="reminderInput" placeholder="粘贴任务自动识别时间...">
+                        <input type="datetime-local" id="reminderTimePicker">
+                        <button onclick="parseAndAdd()">+</button>
+                    </div>
+                    <div class="reminder-content" id="reminderContent">
+                        <div class="reminder-empty">暂无定时提醒</div>
+                    </div>
+                    <div class="clear-btn">
+                        <button onclick="clearReminders()">清空</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-bottom">
+                <div class="reminder-card">
+                    <div class="reminder-header">
+                        <span class="reminder-title">💭 随机随想</span>
+                        <span class="reminder-count" id="thoughtCount">0</span>
+                    </div>
+                    <div class="thought-add">
+                        <textarea id="thoughtInput" placeholder="记录突发想法..."></textarea>
+                        <button onclick="addThought()">+</button>
+                    </div>
+                    <div class="reminder-content" id="thoughtList">
+                        <div class="reminder-empty">暂无随想</div>
+                    </div>
+                    <div class="clear-btn">
+                        <button onclick="clearThoughts()">清空</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="data-actions">
+        <button onclick="exportData()">📤 导出数据</button>
+        <button onclick="document.getElementById('fileInput').click()">📥 导入数据</button>
+        <button onclick="clearAllData()">🗑️ 清空全部</button>
+    </div>
+    <input type="file" id="fileInput" accept=".json" onchange="importData(this)">
+
+    <script>
+        let tasks = [];
+        let currentTaskIndex = 0;
+        let completedTasks = JSON.parse(localStorage.getItem('completedTasks')) || [];
+        let reminders = JSON.parse(localStorage.getItem('focusReminders')) || [];
+        reminders = reminders.map(r => r.id ? r : { ...r, id: r.id || Date.now() + Math.random() });
+        let thoughts = JSON.parse(localStorage.getItem('focusThoughts')) || [];
+        thoughts = thoughts.map(t => t.id ? t : { ...t, id: t.id || Date.now() + Math.random() });
+        let timeLeft = 30 * 60;
+        let timerInterval = null;
+        let isPaused = true;
+
+        function setTheme(theme) {
+            document.body.className = theme;
+            document.querySelectorAll('.theme-btn').forEach(btn => btn.classList.remove('active'));
+            document.querySelector('.theme-' + theme).classList.add('active');
+            localStorage.setItem('focusTheme', theme);
+            document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.body).getPropertyValue('--primary').trim() || '#c49b8d';
+        }
+
+        function save() {
+            localStorage.setItem('focusTasks', JSON.stringify(tasks));
+            localStorage.setItem('currentTaskIndex', currentTaskIndex);
+            localStorage.setItem('completedTasks', JSON.stringify(completedTasks));
+            localStorage.setItem('focusReminders', JSON.stringify(reminders));
+            localStorage.setItem('focusRemark', document.getElementById('remarkInput').value);
+            localStorage.setItem('focusThoughts', JSON.stringify(thoughts));
+        }
+
+        function render() {
+            const titleEl = document.getElementById('currentTaskTitle');
+            if (tasks.length === 0 || currentTaskIndex >= tasks.length) {
+                titleEl.textContent = '点击下方输入添加任务';
+                document.getElementById('taskInput').value = '';
+                document.getElementById('taskInput').style.display = 'block';
+                document.getElementById('taskInput').focus();
+            } else {
+                titleEl.textContent = tasks[currentTaskIndex];
+                document.getElementById('taskInput').style.display = 'none';
+            }
+        }
+
+        function renderCompleted() {
+            const listEl = document.getElementById('completedList');
+            const countEl = document.getElementById('completedCount');
+            countEl.textContent = completedTasks.length;
+            if (completedTasks.length === 0) {
+                listEl.innerHTML = '<div class="empty-queue">暂无已完成任务</div>';
+                return;
+            }
+            listEl.innerHTML = completedTasks.map((t, i) => `
+                <div class="queue-item">
+                    <span class="text">${t}</span>
+                    <div class="actions">
+                        <button class="edit-btn" onclick="editCompleted(${i})" title="编辑">✎</button>
+                        <button class="delete-btn" onclick="deleteCompleted(${i})" title="删除">×</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        let sortedReminders = [];
+        let countdownInterval = null;
+
+        function renderReminders() {
+            const listEl = document.getElementById('reminderContent');
+            const countEl = document.getElementById('reminderCount');
+            const now = new Date().getTime();
+            const activeReminders = reminders.filter(r => new Date(r.time).getTime() > now);
+            countEl.textContent = activeReminders.length;
+            if (activeReminders.length === 0) {
+                listEl.innerHTML = '<div class="reminder-empty">暂无定时提醒</div>';
+                sortedReminders = [];
+                return;
+            }
+            sortedReminders = [...activeReminders].sort((a, b) => new Date(a.time).getTime() - new Date(b.time).getTime());
+            listEl.innerHTML = sortedReminders.map((r, i) => {
+                const date = new Date(r.time);
+                const timeStr = `${date.getHours().toString().padStart(2,'0')}:${date.getMinutes().toString().padStart(2,'0')}`;
+                const countdown = getCountdown(r.time);
+                const reminderId = r.id || i;
+                return `<div class="reminder-item" data-id="${reminderId}">
+                    <span class="text" title="${r.text}">${r.text}</span>
+                    <span class="countdown" data-time="${r.time}">${countdown}</span>
+                    <button class="edit" onclick="editReminder('${reminderId}')" title="编辑">✎</button>
+                    <button class="delete" onclick="deleteReminder('${reminderId}')" title="删除">×</button>
+                </div>`;
+            }).join('');
+            startCountdownUpdate();
+        }
+
+        function getCountdown(targetTime) {
+            const now = new Date().getTime();
+            const target = new Date(targetTime).getTime();
+            const diff = target - now;
+            if (diff <= 0) return '已到期';
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            if (days > 0) return `${days}天${hours}小时`;
+            else if (hours > 0) return `${hours}小时${minutes}分`;
+            else return `${minutes}分钟`;
+        }
+
+        function startCountdownUpdate() {
+            if (countdownInterval) clearInterval(countdownInterval);
+            countdownInterval = setInterval(() => {
+                document.querySelectorAll('.countdown').forEach(el => {
+                    const targetTime = el.getAttribute('data-time');
+                    el.textContent = getCountdown(targetTime);
+                });
+            }, 60000);
+        }
+
+        function editReminder(reminderId) {
+            const reminder = reminders.find(r => String(r.id) === String(reminderId));
+            if (!reminder) return;
+            const newText = prompt('修改任务内容:', reminder.text);
+            if (newText === null) return;
+            const parsed = smartParseTask(newText.trim());
+            if (parsed.time) reminder.time = parsed.time;
+            else {
+                const currentTime = new Date(reminder.time);
+                const timeStr = currentTime.toISOString().slice(0, 16);
+                const newTime = prompt('设置完成时间 (格式: YYYY-MM-DDTHH:MM):', timeStr);
+                if (newTime) reminder.time = new Date(newTime).toISOString();
+            }
+            let cleanText = parsed.text || newText.trim();
+            cleanText = cleanText.replace(/^[❌]\s*/, '');
+            reminder.text = cleanText;
+            save();
+            renderReminders();
+        }
+
+        async function syncFromCronFile() {
+            try {
+                const response = await fetch('cron-tasks.json?t=' + new Date().getTime());
+                if (response.ok) {
+                    const cronTasks = await response.json();
+                    if (cronTasks && cronTasks.length > 0) {
+                        const existingTexts = reminders.map(r => r.text);
+                        let added = 0;
+                        cronTasks.forEach(ct => {
+                            if (!existingTexts.includes(ct.text)) {
+                                reminders.push({ id: Date.now() + Math.random(), text: ct.text, time: ct.time });
+                                added++;
+                            }
+                        });
+                        if (added > 0) save();
+                    }
+                }
+            } catch (e) { console.log('同步失败或文件不存在'); }
+            renderReminders();
+        }
+
+        function smartParseTask(text) {
+            if (!text || typeof text !== 'string') return { text: text || '', time: null, type: 'none', isMultiple: false, tasks: [] };
+            let original = text;
+            let time = null;
+            let type = 'plain';
+            const xMarkPositions = [];
+            const xMarkRegex = /(?:^|\s)❌/g;
+            let match;
+            while ((match = xMarkRegex.exec(text)) !== null) {
+                const xMarkIndex = match[0].startsWith('^') ? match.index : match.index + 1;
+                xMarkPositions.push(xMarkIndex);
+            }
+            if (xMarkPositions.length > 1) {
+                const taskSegments = [];
+                for (let i = 0; i < xMarkPositions.length; i++) {
+                    const start = xMarkPositions[i];
+                    const end = i < xMarkPositions.length - 1 ? xMarkPositions[i + 1] : text.length;
+                    let segment = text.substring(start, end).trim();
+                    if (!segment.startsWith('❌')) segment = '❌ ' + segment;
+                    taskSegments.push(segment);
+                }
+                const parsedTasks = taskSegments.map(segment => parseSingleTask(segment));
+                return { tasks: parsedTasks, isMultiple: true, text: parsedTasks.map(t => t.text).join(' | ') };
+            }
+            let xMarkPrefix = '';
+            const xMarkMatch = text.match(/^(❌)\s*(.+)$/);
+            if (xMarkMatch) {
+                xMarkPrefix = xMarkMatch[1];
+                text = xMarkMatch[2];
+            }
+            const prefixes = [
+                /^【\d+】/, /^#\d+/, /^\[\d+\]/, /^\d+[\.、]/, /^【.*?】/, /^【.*?】\s*/, /^【任务】/, /^【TODO】/, /^【Task】/i,
+                /^\[x\]\s*/i, /^\\[x\\]\s*/i, /^[-*]\s*/, /^>\s*/, /^【今日任务】/, /^【今日TODO】/,
+                /^📌\s*/, /^✅\s*/, /^☑️\s*/, /^✓\s*/, /^明白先生[！.!].*?(?:复制语句|如下|：|:)\s*/i,
+                /^复制语句[：:]\s*/i, /^如下[：:]\s*/i
+            ];
+            prefixes.forEach(p => { text = text.replace(p, ''); original = original.replace(p, ''); });
+            const suffixes = [/\s*👈.*$/, /\s*点击.*$/, /\s*查看详情.*$/, /\s*\[收起\]$/, /\s*\[展开\]$/];
+            suffixes.forEach(s => { text = text.replace(s, ''); });
+            text = text.replace(/https?:\/\/[^\s]+/gi, '');
+            const timestampPatterns = [
+                /\[?\d{4}[-/]\d{1,2}[-/]\d{1,2}[\sT]\d{1,2}:\d{2}(?::\d{2})?\]?/g, /\d{4}[-/]\d{1,2}[-/]\d{1,2}/g,
+                /(周[一二三四五六日]|星期一|星期二|星期三|星期四|星期五|星期六|星期天|周一|周二|周三|周四|周五|周六|周日)\s*\d{1,2}:\d{2}/g,
+                /\d{1,2}:\d{2}\s*[-~至]\s*\d{1,2}:\d{2}/g
+            ];
+            timestampPatterns.forEach(p => { text = text.replace(p, ''); });
+            const now = new Date();
+            let extractedTime = null;
+            let taskMarkMatch = original.match(/^[❌✓✔✅]\s*/);
+            let timeSearchText = original;
+            if (taskMarkMatch) timeSearchText = original.replace(taskMarkMatch[0], '');
+
+            const relativeDayMatch = timeSearchText.match(/(今天|明天|后天|今日|明日|后日)(?:早上|上午|中午|下午|晚上|凌晨)?\s*(\d{1,2})[:时](\d{0,2})?/);
+            if (relativeDayMatch) {
+                const dayMap = { '今天': 0, '今日': 0, '明天': 1, '明日': 1, '后天': 2, '后日': 2 };
+                const dayOffset = dayMap[relativeDayMatch[1]] || 0;
+                const hour = parseInt(relativeDayMatch[2]) || 0;
+                const minute = parseInt(relativeDayMatch[3]) || 0;
+                extractedTime = new Date(now);
+                extractedTime.setDate(extractedTime.getDate() + dayOffset);
+                extractedTime.setHours(hour, minute, 0, 0);
+                type = 'relative';
+                let timePartToRemove = relativeDayMatch[0];
+                if (xMarkPrefix && !taskMarkMatch) timePartToRemove = xMarkPrefix + '\\s*' + timePartToRemove;
+                else if (taskMarkMatch) timePartToRemove = taskMarkMatch[0] + relativeDayMatch[0];
+                text = text.replace(new RegExp('^' + timePartToRemove), '');
+            }
+            if (!extractedTime) {
+                const isoMatch = original.match(/(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s](\d{1,2}):(\d{2}))?(?::(\d{2}))?/);
+                if (isoMatch) {
+                    extractedTime = new Date(parseInt(isoMatch[1]), parseInt(isoMatch[2]) - 1, parseInt(isoMatch[3]), parseInt(isoMatch[4]) || 0, parseInt(isoMatch[5]) || 0, parseInt(isoMatch[6]) || 0);
+                    type = 'iso';
+                    let partToRemove = isoMatch[0];
+                    if (xMarkPrefix && !taskMarkMatch) partToRemove = xMarkPrefix + '\\s*' + partToRemove;
+                    else if (taskMarkMatch) partToRemove = taskMarkMatch[0] + isoMatch[0];
+                    text = text.replace(new RegExp('^' + partToRemove), '');
+                }
+            }
+            if (!extractedTime) {
+                const shortDateMatch = original.match(/(\d{1,2})[-/](\d{1,2})(?:[\sT](\d{1,2}):(\d{2}))?/);
+                if (shortDateMatch && shortDateMatch[0].length >= 5) {
+                    extractedTime = new Date(now.getFullYear(), parseInt(shortDateMatch[1]) - 1, parseInt(shortDateMatch[2]), parseInt(shortDateMatch[3]) || (now.getHours() + 1), parseInt(shortDateMatch[4]) || 0, 0, 0);
+                    type = 'short';
+                    if (extractedTime.getTime() < now.getTime()) extractedTime.setDate(extractedTime.getDate() + 1);
+                    let partToRemove = shortDateMatch[0];
+                    if (xMarkPrefix && !taskMarkMatch) partToRemove = xMarkPrefix + '\\s*' + partToRemove;
+                    else if (taskMarkMatch) partToRemove = taskMarkMatch[0] + shortDateMatch[0];
+                    text = text.replace(new RegExp('^' + partToRemove), '');
+                }
+            }
+            if (!extractedTime) {
+                const timeOnlyMatch = original.match(/(?:早上|上午|中午|下午|晚上|凌晨)?(\d{1,2})[:时](\d{2})(?:\s*[-~至]\s*(\d{1,2})[:时](\d{2}))?/);
+                if (timeOnlyMatch && timeOnlyMatch[0].length >= 4) {
+                    let hour = parseInt(timeOnlyMatch[1]);
+                    const minute = parseInt(timeOnlyMatch[2]);
+                    if (original.includes('晚上') && hour < 12) hour += 12;
+                    if (original.includes('下午') && hour < 12) hour += 12;
+                    if (original.includes('凌晨') && hour >= 6) hour -= 12;
+                    extractedTime = new Date(now);
+                    extractedTime.setHours(hour, minute, 0, 0);
+                    type = 'time';
+                    if (extractedTime.getTime() < now.getTime()) extractedTime.setDate(extractedTime.getDate() + 1);
+                    let partToRemove = timeOnlyMatch[0];
+                    if (xMarkPrefix && !taskMarkMatch) partToRemove = xMarkPrefix + '\\s*' + partToRemove;
+                    else if (taskMarkMatch) partToRemove = taskMarkMatch[0] + timeOnlyMatch[0];
+                    text = text.replace(new RegExp('^' + partToRemove), '');
+                }
+            }
+            if (!extractedTime) {
+                const laterMatch = original.match(/(?:(\d+)\s*(?:个)?小时|(?:(\d+)\s*(?:个)?分钟)|(?:半\s*小时))/i);
+                if (laterMatch) {
+                    let minutes = 0;
+                    if (laterMatch[1]) minutes = parseInt(laterMatch[1]) * 60;
+                    else if (laterMatch[2]) minutes = parseInt(laterMatch[2]);
+                    else minutes = 30;
+                    extractedTime = new Date(now.getTime() + minutes * 60000);
+                    type = 'relative';
+                    let partToRemove = laterMatch[0];
+                    if (xMarkPrefix && !taskMarkMatch) partToRemove = xMarkPrefix + '\\s*' + partToRemove;
+                    else if (taskMarkMatch) partToRemove = taskMarkMatch[0] + laterMatch[0];
+                    text = text.replace(new RegExp('^' + partToRemove), '');
+                }
+            }
+            if (!extractedTime) {
+                const weekdayMatch = original.match(/(?:周|星期)([一二三四五六日天])[^\d]*(\d{1,2})[:时](\d{2})?/);
+                if (weekdayMatch) {
+                    const weekdayMap = { '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '日': 0, '天': 0 };
+                    const targetWeekday = weekdayMap[weekdayMatch[1]];
+                    const currentWeekday = now.getDay();
+                    let daysUntil = targetWeekday - currentWeekday;
+                    if (daysUntil <= 0) daysUntil += 7;
+                    extractedTime = new Date(now);
+                    extractedTime.setDate(extractedTime.getDate() + daysUntil);
+                    extractedTime.setHours(parseInt(weekdayMatch[2]), parseInt(weekdayMatch[3]) || 0, 0, 0);
+                    type = 'weekday';
+                    let partToRemove = weekdayMatch[0];
+                    if (xMarkPrefix && !taskMarkMatch) partToRemove = xMarkPrefix + '\\s*' + partToRemove;
+                    else if (taskMarkMatch) partToRemove = taskMarkMatch[0] + weekdayMatch[0];
+                    text = text.replace(new RegExp('^' + partToRemove), '');
+                }
+            }
+            text = text.replace(/[🎯☑️✅✓✔✎✏📌💡🔔⏰❌×]+/g, '');
+            text = text.replace(/\s+/g, ' ').trim();
+            text = text.replace(/^[^\w\u4e00-\u9fa5]+|[^\w\u4e00-\u9fa5]+$/g, '');
+            if (!text || text.length < 2) { text = original.replace(/\s+/g, ' ').trim(); type = 'raw'; }
+            text = '❌ ' + text;
+            return { text: text, time: extractedTime ? extractedTime.toISOString() : null, type: type };
+        }
+
+        function parseSingleTask(text) {
+            if (!text || typeof text !== 'string') return { text: text || '', time: null, type: 'none' };
+            let original = text;
+            let time = null;
+            let type = 'plain';
+            const now = new Date();
+            let xMarkPrefix = '';
+            const xMarkMatch = text.match(/^(❌)\s*(.+)$/);
+            if (xMarkMatch) { xMarkPrefix = xMarkMatch[1]; text = xMarkMatch[2]; }
+            const prefixes = [
+                /^【\d+】/, /^#\d+/, /^\[\d+\]/, /^\d+[\.、]/, /^【.*?】/, /^【.*?】\s*/, /^【任务】/, /^【TODO】/, /^【Task】/i,
+                /^\[x\]\s*/i, /^\\[x\\]\s*/i, /^[-*]\s*/, /^>\s*/, /^【今日任务】/, /^【今日TODO】/,
+                /^📌\s*/, /^✅\s*/, /^☑️\s*/, /^✓\s*/, /^明白先生[！.!].*?(?:复制语句|如下|：|:)\s*/i,
+                /^复制语句[：:]\s*/i, /^如下[：:]\s*/i
+            ];
+            prefixes.forEach(p => { text = text.replace(p, ''); original = original.replace(p, ''); });
+            const suffixes = [/\s*👈.*$/, /\s*点击.*$/, /\s*查看详情.*$/, /\s*\[收起\]$/, /\s*\[展开\]$/];
+            suffixes.forEach(s => { text = text.replace(s, ''); });
+            text = text.replace(/https?:\/\/[^\s]+/gi, '');
+            const timestampPatterns = [
+                /\[?\d{4}[-/]\d{1,2}[-/]\d{1,2}[\sT]\d{1,2}:\d{2}(?::\d{2})?\]?/g, /\d{4}[-/]\d{1,2}[-/]\d{1,2}/g,
+                /(周[一二三四五六日]|星期一|星期二|星期三|星期四|星期五|星期六|星期天|周一|周二|周三|周四|周五|周六|周日)\s*\d{1,2}:\d{2}/g,
+                /\d{1,2}:\d{2}\s*[-~至]\s*\d{1,2}:\d{2}/g
+            ];
+            timestampPatterns.forEach(p => { text = text.replace(p, ''); });
+            let taskMarkMatch = original.match(/^[❌✓✔✅]\s*/);
+            let timeSearchText = original;
+            if (taskMarkMatch) timeSearchText = original.replace(taskMarkMatch[0], '');
+            const relativeDayMatch = timeSearchText.match(/(今天|明天|后天|今日|明日|后日)(?:早上|上午|中午|下午|晚上|凌晨)?\s*(\d{1,2})[:时](\d{0,2})?/);
+            if (relativeDayMatch) {
+                const dayMap = { '今天': 0, '今日': 0, '明天': 1, '明日': 1, '后天': 2, '后日': 2 };
+                const dayOffset = dayMap[relativeDayMatch[1]] || 0;
+                const hour = parseInt(relativeDayMatch[2]) || 0;
+                const minute = parseInt(relativeDayMatch[3]) || 0;
+                time = new Date(now);
+                time.setDate(time.getDate() + dayOffset);
+                time.setHours(hour, minute, 0, 0);
+                type = 'relative';
+                let partToRemove = relativeDayMatch[0];
+                if (xMarkPrefix && !taskMarkMatch) partToRemove = xMarkPrefix + '\\s*' + partToRemove;
+                else if (taskMarkMatch) partToRemove = taskMarkMatch[0] + relativeDayMatch[0];
+                text = text.replace(new RegExp('^' + partToRemove), '');
+            }
+            if (!time) {
+                const isoMatch = original.match(/(\d{4})-(\d{1,2})-(\d{1,2})(?:[T\s](\d{1,2}):(\d{2}))?(?::(\d{2}))?/);
+                if (isoMatch) {
+                    time = new Date(parseInt(isoMatch[1]), parseInt(isoMatch[2]) - 1, parseInt(isoMatch[3]), parseInt(isoMatch[4]) || 0, parseInt(isoMatch[5]) || 0, parseInt(isoMatch[6]) || 0);
+                    type = 'iso';
+                    let partToRemove = isoMatch[0];
+                    if (xMarkPrefix && !taskMarkMatch) partToRemove = xMarkPrefix + '\\s*' + partToRemove;
+                    else if (taskMarkMatch) partToRemove = taskMarkMatch[0] + isoMatch[0];
+                    text = text.replace(new RegExp('^' + partToRemove), '');
+                }
+            }
+            if (!time) {
+                const shortMatch = original.match(/(\d{1,2})[-/](\d{1,2})(?:[\sT](\d{1,2}):(\d{2}))?/);
+                if (shortMatch && shortMatch[0].length >= 5) {
+                    time = new Date(now.getFullYear(), parseInt(shortMatch[1]) - 1, parseInt(shortMatch[2]), parseInt(shortMatch[3]) || (now.getHours() + 1), parseInt(shortMatch[4]) || 0, 0, 0);
+                    type = 'short';
+                    if (time.getTime() < now.getTime()) time.setDate(time.getDate() + 1);
+                    let partToRemove = shortMatch[0];
+                    if (xMarkPrefix && !taskMarkMatch) partToRemove = xMarkPrefix + '\\s*' + partToRemove;
+                    else if (taskMarkMatch) partToRemove = taskMarkMatch[0] + shortMatch[0];
+                    text = text.replace(new RegExp('^' + partToRemove), '');
+                }
+            }
+            if (!time) {
+                const timeOnlyMatch = original.match(/(?:早上|上午|中午|下午|晚上|凌晨)?(\d{1,2})[:时](\d{2})/);
+                if (timeOnlyMatch && timeOnlyMatch[0].length >= 4) {
+                    let hour = parseInt(timeOnlyMatch[1]);
+                    const minute = parseInt(timeOnlyMatch[2]);
+                    if (original.includes('晚上') && hour < 12) hour += 12;
+                    if (original.includes('下午') && hour < 12) hour += 12;
+                    if (original.includes('凌晨') && hour >= 6) hour -= 12;
+                    time = new Date(now);
+                    time.setHours(hour, minute, 0, 0);
+                    type = 'time';
+                    if (time.getTime() < now.getTime()) time.setDate(time.getDate() + 1);
+                    let partToRemove = timeOnlyMatch[0];
+                    if (xMarkPrefix && !taskMarkMatch) partToRemove = xMarkPrefix + '\\s*' + partToRemove;
+                    else if (taskMarkMatch) partToRemove = taskMarkMatch[0] + timeOnlyMatch[0];
+                    text = text.replace(new RegExp('^' + partToRemove), '');
+                }
+            }
+            if (!time) {
+                const laterMatch = original.match(/(?:(\d+)\s*(?:个)?小时|(?:(\d+)\s*(?:个)?分钟)|(?:半\s*小时))/i);
+                if (laterMatch) {
+                    let minutes = 0;
+                    if (laterMatch[1]) minutes = parseInt(laterMatch[1]) * 60;
+                    else if (laterMatch[2]) minutes = parseInt(laterMatch[2]);
+                    else minutes = 30;
+                    time = new Date(now.getTime() + minutes * 60000);
+                    type = 'relative';
+                    let partToRemove = laterMatch[0];
+                    if (xMarkPrefix && !taskMarkMatch) partToRemove = xMarkPrefix + '\\s*' + partToRemove;
+                    else if (taskMarkMatch) partToRemove = taskMarkMatch[0] + laterMatch[0];
+                    text = text.replace(new RegExp('^' + partToRemove), '');
+                }
+            }
+            if (!time) {
+                const weekdayMatch = original.match(/(?:周|星期)([一二三四五六日天])[^\d]*(\d{1,2})[:时](\d{2})?/);
+                if (weekdayMatch) {
+                    const weekdayMap = { '一': 1, '二': 2, '三': 3, '四': 4, '五': 5, '六': 6, '日': 0, '天': 0 };
+                    const targetWeekday = weekdayMap[weekdayMatch[1]];
+                    const currentWeekday = now.getDay();
+                    let daysUntil = targetWeekday - currentWeekday;
+                    if (daysUntil <= 0) daysUntil += 7;
+                    time = new Date(now);
+                    time.setDate(time.getDate() + daysUntil);
+                    time.setHours(parseInt(weekdayMatch[2]), parseInt(weekdayMatch[3]) || 0, 0, 0);
+                    type = 'weekday';
+                    let partToRemove = weekdayMatch[0];
+                    if (xMarkPrefix && !taskMarkMatch) partToRemove = xMarkPrefix + '\\s*' + partToRemove;
+                    else if (taskMarkMatch) partToRemove = taskMarkMatch[0] + weekdayMatch[0];
+                    text = text.replace(new RegExp('^' + partToRemove), '');
+                }
+            }
+            text = text.replace(/[🎯☑️✅✓✔✎✏📌💡🔔⏰❌×]+/g, '');
+            text = text.replace(/\s+/g, ' ').trim();
+            text = text.replace(/^[^\w\u4e00-\u9fa5]+|[^\w\u4e00-\u9fa5]+$/g, '');
+            if (!text || text.length < 2) { text = original.replace(/\s+/g, ' ').trim(); type = 'raw'; }
+            text = '❌ ' + text;
+            return { text: text, time: time ? time.toISOString() : null, type: type };
+        }
+
+        function initSmartPaste() {
+            const taskInput = document.getElementById('taskInput');
+            const reminderInput = document.getElementById('reminderInput');
+            function showParseTip(input, parsed) {
+                if (parsed.type === 'none' || parsed.type === 'plain') return;
+                const tip = document.createElement('div');
+                tip.className = 'parse-tip';
+                tip.textContent = '✓ 已智能识别: ' + parsed.type;
+                tip.style.cssText = 'position:absolute;bottom:100%;left:0;right:0;background:var(--primary);color:#fff;padding:4px 8px;font-size:11px;border-radius:4px 4px 0 0;opacity:0;transition:opacity 0.3s;z-index:10;';
+                input.parentElement.style.position = 'relative';
+                input.parentElement.appendChild(tip);
+                requestAnimationFrame(() => { tip.style.opacity = '1'; });
+                setTimeout(() => { tip.style.opacity = '0'; setTimeout(() => tip.remove(), 300); }, 2000);
+            }
+            [taskInput, reminderInput].forEach(input => {
+                if (!input) return;
+                input.addEventListener('paste', function(e) {
+                    setTimeout(() => {
+                        const rawText = this.value;
+                        const parsed = smartParseTask(rawText);
+                        if (parsed.isMultiple && parsed.tasks) {
+                            const taskList = parsed.tasks.map((t, i) => `${i + 1}. ${t.text}${t.time ? ' (' + new Date(t.time).toLocaleString() + ')' : ''}`).join('\n');
+                            const wantAdd = confirm('检测到多条任务，是否全部添加为定时提醒？\n\n' + taskList);
+                            if (wantAdd) {
+                                parsed.tasks.forEach(t => { if (t.time) reminders.push({ id: Date.now() + Math.random(), text: t.text, time: t.time }); });
+                                save(); renderReminders(); this.value = ''; return;
+                            }
+                        }
+                        showParseTip(this, parsed);
+                        if (parsed.time && parsed.text.length > 0) {
+                            const wantReminder = confirm('检测到时间信息，是否添加为定时提醒？\n\n任务: ' + parsed.text + '\n时间: ' + new Date(parsed.time).toLocaleString());
+                            if (wantReminder) {
+                                reminders.push({ id: Date.now() + Math.random(), text: parsed.text, time: parsed.time });
+                                save(); renderReminders(); this.value = ''; return;
+                            }
+                        }
+                        if (parsed.text !== rawText) this.value = parsed.text;
+                    }, 10);
+                });
+                input.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter' && this.value.trim()) {
+                        const parsed = smartParseTask(this.value);
+                        if (parsed.isMultiple && parsed.tasks) {
+                            const taskList = parsed.tasks.map((t, i) => `${i + 1}. ${t.text}${t.time ? ' (' + new Date(t.time).toLocaleString() + ')' : ''}`).join('\n');
+                            const wantAdd = confirm('检测到多条任务，是否全部添加为定时提醒？\n\n' + taskList);
+                            if (wantAdd) {
+                                parsed.tasks.forEach(t => { if (t.time) reminders.push({ id: Date.now() + Math.random(), text: t.text, time: t.time }); });
+                                save(); renderReminders(); this.value = ''; e.preventDefault(); alert('已添加 ' + parsed.tasks.length + ' 个定时提醒'); return;
+                            }
+                        }
+                        showParseTip(this, parsed);
+                        if (parsed.time && parsed.text) {
+                            reminders.push({ id: Date.now() + Math.random(), text: parsed.text, time: parsed.time });
+                            save(); renderReminders(); this.value = ''; e.preventDefault();
+                            alert('已添加定时提醒: ' + parsed.text + '\n时间: ' + new Date(parsed.time).toLocaleString());
+                        }
+                    }
+                });
+            });
+        }
+
+        function parseAndAdd() {
+            const input = document.getElementById('reminderInput');
+            const timePicker = document.getElementById('reminderTimePicker');
+            const value = input.value.trim();
+            if (!value) return;
+            const parsed = smartParseTask(value);
+            if (parsed.isMultiple && parsed.tasks) {
+                const taskList = parsed.tasks.map((t, i) => `${i + 1}. ${t.text}${t.time ? ' (' + new Date(t.time).toLocaleString() + ')' : ''}`).join('\n');
+                if (confirm('检测到多条任务，是否全部添加为定时提醒？\n\n' + taskList)) {
+                    parsed.tasks.forEach(t => {
+                        let finalTime = t.time ? new Date(t.time) : new Date();
+                        if (!t.time) finalTime.setHours(finalTime.getHours() + 1);
+                        reminders.push({ id: Date.now() + Math.random(), text: t.text, time: finalTime.toISOString() });
+                    });
+                    save(); renderReminders(); input.value = ''; timePicker.value = '';
+                    alert('已添加 ' + parsed.tasks.length + ' 个定时提醒'); return;
+                }
+            }
+            let finalText = parsed.text;
+            if (finalText && !finalText.startsWith('❌')) finalText = '❌ ' + finalText;
+            let finalTime = null;
+            if (timePicker.value) finalTime = new Date(timePicker.value);
+            else if (parsed.time) finalTime = new Date(parsed.time);
+            if (!finalTime) { finalTime = new Date(); finalTime.setHours(finalTime.getHours() + 1); }
+            if (finalText && finalText.length > 0) {
+                reminders.push({ id: Date.now() + Math.random(), text: finalText, time: finalTime.toISOString() });
+                save(); renderReminders(); input.value = ''; timePicker.value = '';
+                console.log('[智能识别] 类型: ' + parsed.type + ', 任务: ' + finalText + ', 时间: ' + finalTime.toLocaleString());
+            } else { alert('无法识别任务内容，请手动输入'); }
+        }
+
+        function completeTask() {
+            const input = document.getElementById('taskInput');
+            if (tasks.length === 0 || currentTaskIndex >= tasks.length) { if (input.value.trim()) { tasks.push(input.value.trim()); currentTaskIndex = 0; } else { return; } }
+            let completedTask = tasks[currentTaskIndex];
+            completedTask = completedTask.replace(/^[❌] */, '');
+            if (!completedTask.startsWith('✅')) completedTask = '✅ ' + completedTask;
+            completedTasks.unshift(completedTask);
+            currentTaskIndex++;
+            if (currentTaskIndex >= tasks.length) { tasks = []; currentTaskIndex = 0; }
+            save(); render(); renderCompleted(); resetTimer(25);
+        }
+
+        function skipTask() {
+            if (tasks.length > 0 && currentTaskIndex < tasks.length) {
+                const current = tasks[currentTaskIndex];
+                tasks.splice(currentTaskIndex, 1);
+                tasks.push(current);
+                save(); render(); resetTimer(25);
+            }
+        }
+
+        function addToCompleted() {
+            const input = document.getElementById('completedInput');
+            if (input.value.trim()) {
+                let taskText = input.value.trim();
+                taskText = taskText.replace(/^[❌✓✔✅] */, '');
+                taskText = '✅ ' + taskText;
+                completedTasks.unshift(taskText);
+                save(); renderCompleted(); input.value = '';
+            }
+        }
+        function editCompleted(index) {
+            const newText = prompt('修改任务:', completedTasks[index]);
+            if (newText !== null && newText.trim()) {
+                let taskText = newText.trim();
+                taskText = taskText.replace(/^[❌✓✔✅] */, '');
+                taskText = '✅ ' + taskText;
+                completedTasks[index] = taskText;
+                save(); renderCompleted();
+            }
+        }
+        function deleteCompleted(index) { if (confirm('删除此任务？')) { completedTasks.splice(index, 1); save(); renderCompleted(); } }
+        function deleteReminder(reminderId) {
+            const index = reminders.findIndex(r => String(r.id) === String(reminderId));
+            if (index > -1) { reminders.splice(index, 1); save(); renderReminders(); }
+        }
+        function clearReminders() { if (confirm('清空所有定时提醒？')) { reminders = []; save(); renderReminders(); } }
+
+        function renderThoughts() {
+            const listEl = document.getElementById('thoughtList');
+            const countEl = document.getElementById('thoughtCount');
+            countEl.textContent = thoughts.length;
+            if (thoughts.length === 0) {
+                listEl.innerHTML = '<div class="reminder-empty">暂无随想</div>';
+                return;
+            }
+            const sortedThoughts = [...thoughts].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+            listEl.innerHTML = sortedThoughts.map(t => {
+                const date = new Date(t.createdAt);
+                const timeStr = `${date.getMonth() + 1}/${date.getDate()} ${date.getHours().toString().padStart(2,'0')}:${date.getMinutes().toString().padStart(2,'0')}`;
+                const thoughtId = t.id;
+                return `<div class="thought-item">
+                    <div class="content">${escapeHtml(t.content)}</div>
+                    <div class="meta">
+                        <span class="time">${timeStr}</span>
+                        <div class="actions">
+                            <button class="edit-btn" onclick="editThought('${thoughtId}')" title="编辑">✎</button>
+                            <button class="delete-btn" onclick="deleteThought('${thoughtId}')" title="删除">×</button>
+                        </div>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function addThought() {
+            const input = document.getElementById('thoughtInput');
+            const value = input.value.trim();
+            if (!value) return;
+            thoughts.push({ id: Date.now() + Math.random(), content: value, createdAt: new Date().toISOString() });
+            save(); renderThoughts(); input.value = '';
+        }
+
+        function editThought(thoughtId) {
+            const index = thoughts.findIndex(t => String(t.id) === String(thoughtId));
+            if (index === -1) return;
+            const newContent = prompt('修改随想:', thoughts[index].content);
+            if (newContent !== null && newContent.trim()) {
+                thoughts[index].content = newContent.trim();
+                save(); renderThoughts();
+            }
+        }
+
+        function deleteThought(thoughtId) {
+            if (confirm('删除此随想？')) {
+                const index = thoughts.findIndex(t => String(t.id) === String(thoughtId));
+                if (index > -1) { thoughts.splice(index, 1); save(); renderThoughts(); }
+            }
+        }
+
+        function clearThoughts() { if (confirm('清空所有随想？')) { thoughts = []; save(); renderThoughts(); } }
+
+        function resetTimer(minutes) { timeLeft = minutes * 60; isPaused = false; updateTimerDisplay(); document.getElementById('timerToggle').textContent = '⏸'; }
+        function adjustTime(minutes) { timeLeft += minutes * 60; if (timeLeft < 60) timeLeft = 60; updateTimerDisplay(); }
+        function toggleTimer() { isPaused = !isPaused; document.getElementById('timerToggle').textContent = isPaused ? '▶' : '⏸'; }
+
+        function updateTimerDisplay() {
+            const min = Math.floor(timeLeft / 60);
+            const sec = timeLeft % 60;
+            document.getElementById('timer').textContent = `${min.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+        }
+
+        function tick() {
+            if (!isPaused && timeLeft > 0) {
+                timeLeft--;
+                updateTimerDisplay();
+            } else if (!isPaused && timeLeft === 0) {
+                playAlarm();
+            }
+        }
+
+        function playAlarm() {
+            try {
+                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioCtx.createOscillator();
+                const gainNode = audioCtx.createGain();
+                oscillator.connect(gainNode);
+                gainNode.connect(audioCtx.destination);
+                oscillator.frequency.value = 800;
+                oscillator.type = 'sine';
+                gainNode.gain.value = 0.3;
+                oscillator.start();
+                setTimeout(() => oscillator.stop(), 500);
+            } catch(e) {}
+            alert('⏰ 时间到！');
+            isPaused = true;
+            document.getElementById('timerToggle').textContent = '▶';
+        }
+
+        /* ===== 数据导出导入 ===== */
+        function exportData() {
+            const data = {
+                tasks, currentTaskIndex, completedTasks, reminders, thoughts,
+                remark: document.getElementById('remarkInput').value,
+                exportedAt: new Date().toISOString()
+            };
+            const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'focus-panel-backup-' + new Date().toISOString().slice(0,10) + '.json';
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 0);
+        }
+
+        function importData(input) {
+            const file = input.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (data.tasks) tasks = data.tasks;
+                    if (typeof data.currentTaskIndex === 'number') currentTaskIndex = data.currentTaskIndex;
+                    if (data.completedTasks) completedTasks = data.completedTasks;
+                    if (data.reminders) reminders = data.reminders;
+                    if (data.thoughts) thoughts = data.thoughts;
+                    if (data.remark) document.getElementById('remarkInput').value = data.remark;
+                    save();
+                    render(); renderCompleted(); renderReminders(); renderThoughts();
+                    alert('数据导入成功！');
+                } catch (err) {
+                    alert('导入失败：文件格式不正确');
+                }
+            };
+            reader.readAsText(file);
+            input.value = '';
+        }
+
+        function clearAllData() {
+            if (!confirm('确定要清空所有数据吗？此操作不可恢复。')) return;
+            tasks = []; currentTaskIndex = 0; completedTasks = []; reminders = []; thoughts = [];
+            document.getElementById('remarkInput').value = '';
+            save();
+            render(); renderCompleted(); renderReminders(); renderThoughts();
+        }
+
+        const savedTheme = localStorage.getItem('focusTheme') || 'dousha';
+        setTheme(savedTheme);
+        document.getElementById('remarkInput').value = localStorage.getItem('focusRemark') || '';
+        document.getElementById('remarkInput').addEventListener('input', save);
+
+        function initTimePicker() {
+            const timePicker = document.getElementById('reminderTimePicker');
+            timePicker.value = '';
+            timePicker.title = "点击设置提醒时间";
+        }
+
+        render(); renderCompleted(); renderReminders(); renderThoughts();
+        timerInterval = setInterval(tick, 1000);
+        syncFromCronFile();
+        setInterval(syncFromCronFile, 10000);
+
+        window.addEventListener('beforeunload', () => {
+            if (countdownInterval) clearInterval(countdownInterval);
+        });
+
+        initSmartPaste();
+        initTimePicker();
+
+        document.getElementById('taskInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && this.value.trim()) {
+                const parsed = smartParseTask(this.value);
+                let taskText = parsed.text || this.value.trim();
+                if (!taskText.startsWith('❌')) taskText = '❌ ' + taskText;
+                tasks.push(taskText);
+                if (parsed.time) {
+                    reminders.push({ id: Date.now() + Math.random(), text: taskText, time: parsed.time });
+                    save(); renderReminders(); alert('任务已添加，同时已设置定时提醒！');
+                }
+                if (tasks.length === 1) currentTaskIndex = 0;
+                save(); render(); this.value = '';
+            }
+        });
+        document.getElementById('reminderInput').addEventListener('keypress', function(e) { if (e.key === 'Enter') parseAndAdd(); });
+        document.getElementById('thoughtInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); addThought(); }
+        });
+
+        setInterval(() => {
+            const now = new Date().getTime();
+            reminders.forEach(r => { const rTime = new Date(r.time).getTime(); if (rTime <= now && rTime > now - 60000) { alert('⏰ 提醒：' + r.text); } });
+            renderReminders();
+        }, 10000);
+
+        /* ===== Service Worker 注册 ===== */
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(reg => console.log('SW registered'))
+                    .catch(err => console.log('SW registration failed', err));
+            });
+        }
+    </script>
+</body>
+</html>
